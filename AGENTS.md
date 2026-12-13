@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Dairy architecture
+- Keep the existing external Supabase schema unchanged; authenticated TanStack server functions use the caller's RLS client, never an admin client, for dairy operations.
+- Existing profile roles are read-only to app users; use them for routing and repeat authorization inside every server mutation to preserve the existing access model without schema changes.
+- Protected screens live below the client-only `_authenticated` layout; public sign-in is `/login` and `/` redirects there to avoid server-side session loops.
+- Dairy query data is scoped to the selected month and delivery day and invalidated after mutations; do not cache user data across requests.
+- Put shared date, delivery, and access rules in `src/lib/dairy.ts` and keep their tests in `src/test` so every role uses the same Asia/Kolkata rules.
